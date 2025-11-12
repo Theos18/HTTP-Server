@@ -1,0 +1,109 @@
+server:
+  port: 8080
+  host: 0.0.0.0
+  backlog: 1024
+  threadpool:
+    coreSize: 50
+    maxSize: 200
+    queueSize: 1000
+
+tls:
+  enabled: true
+  cert:
+    path: ./certs/server-cert.pem
+    keyPath: ./certs/server-key.pem
+  protocols:
+    - TLSv1.2
+    - TLSv1.3
+  ciphers:
+    - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+    - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+    - TLS_AES_256_GCM_SHA384
+    - TLS_AES_128_GCM_SHA256
+  http2:
+    enabled: true
+    maxConcurrentStreams: 100
+
+timeouts:
+  requestRead: 30s
+  responseWrite: 30s
+  idle: 60s
+  shutdown: 30s
+
+limits:
+  maxRequests: 20000
+  maxConnections: 10000
+  maxRequestSize: 10MB
+  maxHeadersSize: 8KB
+
+rateLimit:
+  enabled: true
+  perIP:
+    requestsPerSecond: 100
+    burst: 200
+  perToken:
+    requestsPerSecond: 1000
+    burst: 2000
+  circuitBreaker:
+    failureThreshold: 10
+    blockDuration: 300s
+
+cors:
+  enabled: true
+  allowedOrigins:
+    - "*"
+  allowedMethods:
+    - GET
+    - POST
+    - PUT
+    - DELETE
+  allowedHeaders:
+    - Authorization
+    - Content-Type
+  exposedHeaders:
+    - X-Request-ID
+  maxAge: 3600
+
+metrics:
+  enabled: true
+  port: 909
+  path: /metrics
+  prometheus:
+    enabled: true
+  jvm:
+    enabled: true
+
+logging:
+  level: INFO
+  format: json
+  output:
+    - stdout
+    - file: ./logs/server.log
+  fields:
+    - timestamp
+    - level
+    - requestId
+    - method
+    - path
+    - status
+    - duration
+    - ip
+    - userAgent
+
+cache:
+  enabled: true
+  client:
+    type: pluggable
+    timeout: 5s
+
+health:
+  enabled: true
+  readimessDelay: 5s
+
+admin:
+  shutdown:
+    enabled: true
+    authToken: your-secure-token-here
+
+profiles:
+  active: dev
